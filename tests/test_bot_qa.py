@@ -3,7 +3,7 @@
 import asyncio
 import json
 from types import SimpleNamespace
-from aiohttp.test_utils import make_mocked_request
+from multidict import CIMultiDict
 
 import core.shared as shared
 from core.api_server import create_handle_api, handle_health
@@ -11,11 +11,10 @@ from core.database import db_get_user, db_update_xp
 
 
 class _DummyJsonRequest:
-    """Lightweight aiohttp Request double for deterministic handler testing."""
+    """Deterministic aiohttp Request double without event-loop side effects."""
 
-    def __init__(self, headers: dict, raw_body: str):
-        self._req = make_mocked_request("POST", "/api", headers=headers)
-        self.headers = self._req.headers
+    def __init__(self, headers: dict, raw_body: str = "{}"):
+        self.headers = CIMultiDict(headers)
         self._raw_body = raw_body
 
     async def json(self):
@@ -88,7 +87,7 @@ def test_tc_api_negative_json_and_secondary_key_privilege_boundary():
     )
     assert forbidden_resp.status == 403
 
-    health_resp = asyncio.run(handle_health(make_mocked_request("GET", "/")))
+    health_resp = asyncio.run(handle_health(_DummyJsonRequest({})))
     assert health_resp.status == 200
 
 
