@@ -1,10 +1,10 @@
 import os
 import sqlite3
-import psycopg2
-from psycopg2 import pool
 from core.shared import db_lock, DB_URL, USE_PG
 
 if USE_PG:
+    import psycopg2
+    from psycopg2 import pool  # noqa: F401
     db_pool = psycopg2.pool.SimpleConnectionPool(1, 10, DB_URL)
     
     class CloudDBCursor:

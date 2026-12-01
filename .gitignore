@@ -24,4 +24,5 @@ gui_settings.json
 
 # Cấu hình IDE / Build
 .vscode/
+.pytest_cache/
 dist/

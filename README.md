@@ -1,9 +1,11 @@
 # Discord Multipurpose Bot — Modular Community, Economy, AI & API Suite
 
+[![CI Pipeline](https://github.com/duynguyen1012/discord-multipurpose-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/duynguyen1012/discord-multipurpose-bot/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![discord.py](https://img.shields.io/badge/discord.py-Async%20Cogs-5865F2?logo=discord&logoColor=white)](https://discordpy.readthedocs.io/)
 [![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![QA Test Cases](https://img.shields.io/badge/QA-Structured%20Test%20Matrix-10B981)](./docs/test_cases.md)
+[![QA Test Cases](https://img.shields.io/badge/QA-Pytest%20%2B%20Test%20Matrix-10B981)](./docs/test_cases.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 An all-in-one, modular **Python Discord Automation & Community Platform** built on **`discord.py` async Cogs**, **SQLite persistence**, a **secured internal REST stats server (`X-API-Key`)**, **Google Gemini AI conversational support**, and a **CustomTkinter desktop administration GUI**.
 
