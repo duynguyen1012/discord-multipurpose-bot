@@ -1,89 +1,106 @@
-# 🤖 Hướng Dẫn Sử Dụng Bot Discord (All-In-One Bot)
+# Discord Multipurpose Bot — Modular Community, Economy, AI & API Suite
 
-Chào mừng bạn đến với tài liệu hướng dẫn sử dụng chính thức của Bot Discord. Đây là một bot đa chức năng được thiết kế để nâng cao trải nghiệm của cộng đồng, cung cấp các công cụ từ quản lý máy chủ, giải trí âm nhạc, hệ thống kinh tế cho đến các tiện ích tùy chỉnh. 
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![discord.py](https://img.shields.io/badge/discord.py-Async%20Cogs-5865F2?logo=discord&logoColor=white)](https://discordpy.readthedocs.io/)
+[![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![QA Test Cases](https://img.shields.io/badge/QA-Structured%20Test%20Matrix-10B981)](./docs/test_cases.md)
 
-Tài liệu này sẽ cung cấp cho bạn thông tin chi tiết về các tính năng và danh sách các lệnh để tận dụng tối đa khả năng của Bot.
-
----
-
-## 🌟 TÍNH NĂNG NỔI BẬT
-
-- **🎶 Âm Nhạc Chất Lượng Cao:** Phát nhạc trực tiếp từ YouTube, hỗ trợ hàng đợi, bỏ qua và điều khiển phát lại mượt mà.
-- **💰 Hệ Thống Kinh Tế & Cấp Độ:** Tích hợp hệ thống điểm danh nhận thưởng, cửa hàng, tài xỉu, và thẻ cấp độ (Rank Card) được thiết kế đẹp mắt.
-- **🛡️ Quản Lý Cấp Cao:** Cung cấp đầy đủ công cụ Moderation (Kick, Ban, Mute, Xóa tin nhắn, Lọc từ ngữ) giúp Admin quản lý máy chủ hiệu quả.
-- **📡 Theo Dõi Mạng Xã Hội:** Tự động thông báo khi có bài viết hoặc video mới từ YouTube, TikTok, Reddit, Facebook.
-- **🎟️ Hỗ Trợ Nhanh Chóng:** Tích hợp hệ thống Ticket giúp người dùng dễ dàng liên hệ với đội ngũ quản trị.
+An all-in-one, modular **Python Discord Automation & Community Platform** built on **`discord.py` async Cogs**, **SQLite persistence**, a **secured internal REST stats server (`X-API-Key`)**, **Google Gemini AI conversational support**, and a **CustomTkinter desktop administration GUI**.
 
 ---
 
-## 📖 DANH SÁCH LỆNH (COMMANDS)
+## 🏗️ System Architecture
 
-*(Lưu ý: Tiền tố mặc định của bot là `!`. Quản trị viên có thể thay đổi tiền tố này thông qua Bảng điều khiển Bot).*
+```mermaid
+flowchart LR
+    subgraph Admin["Local & Remote Control"]
+        GUI["CustomTkinter Desktop GUI<br/>(setting_gui.py)"]
+        REST["Internal REST API Server<br/>(X-API-Key Auth • Health/Stats)"]
+    end
 
-### 🎵 1. Lệnh Âm Nhạc & Giải Trí
-Nhóm lệnh này hỗ trợ mọi thành viên trong việc điều khiển âm nhạc và kiểm tra trạng thái bot.
+    subgraph Core["Async Bot Core (main.py)"]
+        BOT["discord.py Event & Command Router"]
+        DB[("SQLite Database<br/>(Users • Economy • Social Feeds • Filters)")]
+    end
 
-- `!play <Tên bài hát hoặc Link>`: Yêu cầu Bot tham gia kênh thoại và phát nhạc. Bot sẽ tự động tìm kiếm và phát bài hát.
-- `!skip`: Bỏ qua bài hát hiện tại và phát bài tiếp theo trong hàng đợi.
-- `!pause`: Tạm dừng bài hát đang phát.
-- `!resume`: Tiếp tục phát nhạc sau khi tạm dừng.
-- `!stop`: Dừng phát nhạc hoàn toàn, xóa hàng đợi và yêu cầu Bot rời khỏi kênh thoại.
-- `!ping`: Kiểm tra độ trễ (latency) của Bot tới máy chủ Discord (tính bằng ms).
+    subgraph Cogs["7 Modular Domain Cogs"]
+        C1["🤖 AI Chatbot (Gemini)"]
+        C2["🛡️ Moderation & Word Filter"]
+        C3["💰 Economy, Shop & Rank Cards"]
+        C4["🎶 YouTube Music Queue (yt-dlp)"]
+        C5["📡 Social Radar (YT/TikTok/Reddit)"]
+        C6["🎟️ Support Tickets & Temp Voice"]
+    end
 
-### 💳 2. Lệnh Hệ Thống Kinh Tế & Cấp Độ
-Nhóm lệnh này giúp người dùng tham gia vào nền kinh tế của máy chủ và kiểm tra cấp bậc.
-
-- `!daily`: Điểm danh nhận phần thưởng hàng ngày (Mặc định: 200 Vàng). Có thể sử dụng mỗi 24 giờ.
-- `!bank`: Kiểm tra thông tin ví tiền, số dư hiện tại và cấp độ của bạn.
-  - *Lưu ý: Lệnh này bao gồm một Mini-Shop và hệ thống minigame (Tài Xỉu) để bạn có thể kiếm thêm hoặc mua các danh hiệu (Role) đặc biệt.*
-- `!rank` hoặc `!rank @Người_Dùng`: Hiển thị Thẻ Cấp Độ (Rank Card) cá nhân hoặc của người khác với giao diện được thiết kế độc quyền.
-
-### 🎙️ 3. Lệnh Tiện Ích Cá Nhân
-- `!myvoice <Tên_Kênh>`: Tự động tạo một kênh thoại riêng tư. Bạn sẽ có toàn quyền quản lý kênh này (đổi tên, mời/đuổi người khác). Kênh sẽ tự động bị xóa nếu không có người dùng nào bên trong sau 60 giây.
-
----
-
-## 🛡️ DÀNH CHO QUẢN TRỊ VIÊN (MODERATOR / ADMIN)
-
-Các lệnh dưới đây chỉ dành cho những người dùng có quyền `Administrator` hoặc các vai trò (Role) được cấp quyền quản lý trong máy chủ.
-
-### 🚧 Cài Đặt Hệ Thống & Tự Động Hóa
-- `!ticket_setup`: Khởi tạo hệ thống Hỗ trợ (Ticket) tại kênh hiện tại. Một giao diện nút bấm sẽ xuất hiện, cho phép người dùng click để tạo kênh hỗ trợ riêng tư với đội ngũ quản trị.
-- `!setup_voice`: Tạo giao diện nút bấm hỗ trợ tạo kênh thoại riêng tư thay vì phải sử dụng lệnh `!myvoice`.
-
-### ⚖️ Quản Lý & Chế Tài (Moderation)
-- `!kick @Người_Dùng [Lý do]`: Trục xuất một thành viên khỏi máy chủ.
-- `!ban @Người_Dùng [Lý do]`: Cấm vĩnh viễn một thành viên khỏi máy chủ.
-- `!mute @Người_Dùng <Số_Phút> [Lý do]`: Cấm chat/nói chuyện (timeout) một thành viên trong khoảng thời gian nhất định.
-- `!clear <Số Lượng>`: Xóa nhanh một lượng tin nhắn gần nhất trong kênh (Ví dụ: `!clear 10` sẽ xóa 10 tin nhắn).
-- `!addword <Từ_Ngữ>`: Thêm một từ ngữ vào danh sách cấm. Nếu người dùng vi phạm, tin nhắn sẽ tự động bị xóa.
-- `!delword <Từ_Ngữ>`: Xóa một từ khỏi danh sách cấm.
-
-### 📡 Cấu Hình Mạng Xã Hội (Social Radar)
-Hệ thống sẽ quét các nền tảng mạng xã hội mỗi 5 phút và tự động gửi thông báo khi có bài viết hoặc video mới.
-
-- `!add_social <Nền_Tảng> <Link_Kênh> <#Kênh_Nhận_Thông_Báo> [@Tag_Vai_Trò]`: Đăng ký theo dõi một kênh mạng xã hội.
-  - *Nền tảng hỗ trợ: `youtube`, `tiktok`, `reddit`, `facebook`.*
-  - *Ví dụ: `!add_social youtube https://youtube.com/... #thong-bao @everyone`*
-- `!rm_social <Nền_Tảng> <Link_Kênh>`: Hủy theo dõi một kênh mạng xã hội.
-- `!list_social`: Hiển thị danh sách tất cả các kênh mạng xã hội đang được theo dõi trên máy chủ.
+    GUI --> BOT
+    REST --> BOT
+    BOT <--> DB
+    BOT --> C1 & C2 & C3 & C4 & C5 & C6
+```
 
 ---
 
-## 🚀 HƯỚNG DẪN KHỞI CHẠY (DÀNH CHO NGƯỜI CHẠY BOT)
+## ✨ Key Modules & Capabilities
 
-Nếu bạn là người cài đặt và vận hành Bot, vui lòng làm theo các bước sau:
-
-1. **Yêu cầu hệ thống:**
-   - Cài đặt Python phiên bản mới nhất.
-   - Cài đặt các thư viện cần thiết: `discord.py`, `PyNaCl`, `yt-dlp`, `customtkinter`, `Pillow`, `psutil`.
-   - Cài đặt FFMPEG (Thêm vào PATH hệ thống hoặc để file `ffmpeg.exe` chung thư mục gốc).
-
-2. **Khởi động Bot qua Giao diện điều khiển (GUI):**
-   - Chạy lệnh: `python setting_gui.py` để mở bảng điều khiển.
-   - Trong thẻ **Configuration**, điền **Discord Bot Token** của bạn.
-   - Thiết lập các tùy chọn khác như Tiền tố lệnh (Prefix), hình ảnh Rank Card, v.v.
-   - Nhấn nút **[▶ CHẠY BOT]** để khởi động.
+- **🤖 Conversational AI Assistant (`cogs/ai_chatbot.py`):** Context-aware mention replies powered by Google Gemini with graceful degradation when API credentials are absent.
+- **🛡️ Automated Moderation & Support Tickets (`cogs/moderation.py`, `cogs/utilities.py`):** Role-gated `kick`, `ban`, timed `mute`, bulk message purge, custom word-blacklist auto-deletion, 1-click private Support Ticket channels, and auto-expiring temporary voice rooms (`60s` idle cleanup).
+- **💰 Server Economy & Custom Pillow Rank Cards (`cogs/economy.py`):** 24h `!daily` rewards, virtual wallet/role shop, and dynamically rendered graphical Rank/XP cards (`Pillow`).
+- **🎶 Voice Music Streaming & Social Radar (`cogs/music.py`, `cogs/social.py`):** Queued audio streaming via `yt-dlp` + `FFmpeg` and scheduled 5-minute feed polling across YouTube, TikTok, Reddit, and Facebook.
+- **🖥️ Desktop Configuration GUI & Monitoring API (`setting_gui.py`, `core/api_server.py`):** Visual launcher for bot tokens, command prefixes, and live process telemetry alongside an `X-API-Key`-authenticated JSON status endpoint.
 
 ---
-*Cảm ơn bạn đã tin tưởng và sử dụng Bot. Chúc cộng đồng của bạn ngày càng phát triển vững mạnh!*
+
+## 🧪 QA & System Test Specification
+
+Functional, negative-path, and security test cases (missing API keys, `401 Unauthorized` header rejection, permission boundaries, and command state transitions) are documented in **[`docs/test_cases.md`](./docs/test_cases.md)**.
+
+---
+
+## 📂 Project Structure
+
+```text
+discord-multipurpose-bot/
+├── main.py                  # Async bot entrypoint & dynamic Cog loader
+├── setting_gui.py           # CustomTkinter desktop configuration & launcher GUI
+├── core/
+│   ├── api_server.py        # Authenticated REST telemetry endpoint (X-API-Key)
+│   ├── database.py          # SQLite schema & persistence helpers
+│   └── shared.py            # Shared runtime config & state utilities
+├── cogs/
+│   ├── ai_chatbot.py        # Gemini AI conversational handler
+│   ├── economy.py           # Daily rewards, balance, shop & Pillow rank cards
+│   ├── moderation.py        # Kick/Ban/Mute/Clear & automated word filter
+│   ├── music.py             # Voice channel queue & yt-dlp/FFmpeg playback
+│   ├── social.py            # 5-minute multi-platform social notification poller
+│   ├── utilities.py         # Ticket system & auto-deleting private voice rooms
+│   └── welcome.py           # Member onboarding events
+├── docs/
+│   └── test_cases.md        # Functional & negative-path QA test case matrix
+├── .env.example             # Environment variable template
+├── config.example.json      # Bot runtime configuration template
+├── nixpacks.toml            # Cloud container build specification
+└── requirements.txt         # Python dependencies
+```
+
+---
+
+## 🚀 Quick Start
+
+```bash
+git clone https://github.com/duynguyen1012/discord-multipurpose-bot.git
+cd discord-multipurpose-bot
+
+python -m venv .venv
+# Windows: .\.venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+
+cp .env.example .env
+cp config.example.json config.json
+
+# Option A: Launch via visual desktop control panel
+python setting_gui.py
+
+# Option B: Run headless bot server directly
+python main.py
+```
+*(Requires `ffmpeg` available on system `PATH` for voice music playback.)*
