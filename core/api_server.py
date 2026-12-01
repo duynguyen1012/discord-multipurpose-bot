@@ -8,9 +8,8 @@ def create_handle_api(bot):
     async def handle_api(request: web.Request):
         auth = request.headers.get("X-API-Key", "")
         from core.shared import config_file
-        allowed_keys = config.get("api_secrets", [])
-        if not isinstance(allowed_keys, list):
-            allowed_keys = [allowed_keys]
+        raw_secrets = config.get("api_secrets", [])
+        allowed_keys = list(raw_secrets) if isinstance(raw_secrets, list) else [raw_secrets]
         if API_SECRET not in allowed_keys:
             allowed_keys.append(API_SECRET)
             
@@ -37,7 +36,6 @@ def create_handle_api(bot):
             return web.json_response({"ok": True, "data": config})
             
         elif action == "UPDATE_CONFIG":
-            from core.shared import API_SECRET
             if auth != API_SECRET:
                 return web.json_response({
                     "ok": False, 
