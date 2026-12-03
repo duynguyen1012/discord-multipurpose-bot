@@ -1,37 +1,33 @@
-# Discord Multipurpose Bot — Modular Community, Economy, AI & API Suite
+# Discord Multipurpose Bot
 
 [![CI Pipeline](https://github.com/duynguyen1012/discord-multipurpose-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/duynguyen1012/discord-multipurpose-bot/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![discord.py](https://img.shields.io/badge/discord.py-Async%20Cogs-5865F2?logo=discord&logoColor=white)](https://discordpy.readthedocs.io/)
-[![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![QA Test Cases](https://img.shields.io/badge/QA-Pytest%20%2B%20Test%20Matrix-10B981)](./docs/test_cases.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-An all-in-one, modular **Python Discord Automation & Community Platform** built on **`discord.py` async Cogs**, **SQLite persistence**, a **secured internal REST stats server (`X-API-Key`)**, **Google Gemini AI conversational support**, and a **CustomTkinter desktop administration GUI**.
+Python Discord bot built with modular `discord.py` Cogs, SQLite persistence, an `aiohttp` status/config endpoint protected by `X-API-Key`, optional Gemini AI chat, and a CustomTkinter desktop control panel.
 
 ---
 
-## 🏗️ System Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
-    subgraph Admin["Local & Remote Control"]
-        GUI["CustomTkinter Desktop GUI<br/>(setting_gui.py)"]
-        REST["Internal REST API Server<br/>(X-API-Key Auth • Health/Stats)"]
+    subgraph Control["Local GUI & Internal API"]
+        GUI["CustomTkinter Desktop Panel<br/>(setting_gui.py)"]
+        REST["aiohttp REST Server<br/>(X-API-Key Auth • Health/Stats)"]
     end
 
-    subgraph Core["Async Bot Core (main.py)"]
-        BOT["discord.py Event & Command Router"]
-        DB[("SQLite Database<br/>(Users • Economy • Social Feeds • Filters)")]
+    subgraph Core["Bot Core (main.py)"]
+        BOT["discord.py Router"]
+        DB[("SQLite DB<br/>(Users • Economy • Filters • Queue)")]
     end
 
-    subgraph Cogs["7 Modular Domain Cogs"]
-        C1["🤖 AI Chatbot (Gemini)"]
-        C2["🛡️ Moderation & Word Filter"]
-        C3["💰 Economy, Shop & Rank Cards"]
-        C4["🎶 YouTube Music Queue (yt-dlp)"]
-        C5["📡 Social Radar (YT/TikTok/Reddit)"]
-        C6["🎟️ Support Tickets & Temp Voice"]
+    subgraph Cogs["Cog Modules"]
+        C1["AI Chat (Gemini)"]
+        C2["Moderation & Anti-Scam"]
+        C3["Economy, Shop & Rank Cards"]
+        C4["YouTube Music Queue (yt-dlp)"]
+        C5["Social Feed Poller"]
+        C6["Tickets & Temp Voice"]
     end
 
     GUI --> BOT
@@ -42,51 +38,56 @@ flowchart LR
 
 ---
 
-## ✨ Key Modules & Capabilities
+## Main Modules
 
-- **🤖 Conversational AI Assistant (`cogs/ai_chatbot.py`):** Context-aware mention replies powered by Google Gemini with graceful degradation when API credentials are absent.
-- **🛡️ Automated Moderation & Support Tickets (`cogs/moderation.py`, `cogs/utilities.py`):** Role-gated `kick`, `ban`, timed `mute`, bulk message purge, custom word-blacklist auto-deletion, 1-click private Support Ticket channels, and auto-expiring temporary voice rooms (`60s` idle cleanup).
-- **💰 Server Economy & Custom Pillow Rank Cards (`cogs/economy.py`):** 24h `!daily` rewards, virtual wallet/role shop, and dynamically rendered graphical Rank/XP cards (`Pillow`).
-- **🎶 Voice Music Streaming & Social Radar (`cogs/music.py`, `cogs/social.py`):** Queued audio streaming via `yt-dlp` + `FFmpeg` and scheduled 5-minute feed polling across YouTube, TikTok, Reddit, and Facebook.
-- **🖥️ Desktop Configuration GUI & Monitoring API (`setting_gui.py`, `core/api_server.py`):** Visual launcher for bot tokens, command prefixes, and live process telemetry alongside an `X-API-Key`-authenticated JSON status endpoint.
-
----
-
-## 🧪 QA & System Test Specification
-
-Functional, negative-path, and security test cases (missing API keys, `401 Unauthorized` header rejection, permission boundaries, and command state transitions) are documented in **[`docs/test_cases.md`](./docs/test_cases.md)**.
+- **AI Replies (`cogs/ai_chatbot.py`):** Responds when mentioned using the Gemini API, falling back gracefully if no API key is configured.
+- **Moderation & Anti-Scam (`cogs/moderation.py`, `cogs/utilities.py`):** Role-gated `kick`/`ban`/`mute`/purge commands, phishing-domain regex + blacklisted word filtering, private ticket channels, and auto-closing temporary voice channels.
+- **Economy & Rank Cards (`cogs/economy.py`):** Daily rewards, SQLite XP/level progression, role shop, and rank images rendered with `Pillow`.
+- **Music & Social Feeds (`cogs/music.py`, `cogs/social.py`):** Voice queue playback via `yt-dlp` + `FFmpeg` and background feed polling.
+- **Desktop GUI & Status API (`setting_gui.py`, `core/api_server.py`):** Desktop interface for config/keys/process stats paired with an `aiohttp` endpoint enforcing `X-API-Key` auth (`401`/`403`/`400` negative handling).
 
 ---
 
-## 📂 Project Structure
+## QA & Testing
+
+- **Automated CI Suite ([`tests/test_bot_qa.py`](./tests/test_bot_qa.py)):** Runs 5 Pytest checks covering missing/invalid `X-API-Key` (`401`), valid dashboard telemetry (`200`), malformed JSON (`400`), non-owner `UPDATE_CONFIG` privilege block (`403`), SQLite XP-to-level writes, and scam-link regex detection.
+- **Test Case Matrix ([`docs/test_cases.md`](./docs/test_cases.md)):** Documents functional, permission, and negative-path scenarios.
+
+---
+
+## Project Structure
 
 ```text
 discord-multipurpose-bot/
-├── main.py                  # Async bot entrypoint & dynamic Cog loader
-├── setting_gui.py           # CustomTkinter desktop configuration & launcher GUI
+├── .github/workflows/ci.yml # Runs Pytest API auth, SQLite & anti-scam tests
+├── main.py                  # Bot entrypoint & Cog loader
+├── setting_gui.py           # CustomTkinter control panel
 ├── core/
-│   ├── api_server.py        # Authenticated REST telemetry endpoint (X-API-Key)
-│   ├── database.py          # SQLite schema & persistence helpers
-│   └── shared.py            # Shared runtime config & state utilities
+│   ├── api_server.py        # aiohttp server (X-API-Key auth & health probe)
+│   ├── database.py          # SQLite schema & helpers
+│   └── shared.py            # Runtime config & scam-domain regex
 ├── cogs/
-│   ├── ai_chatbot.py        # Gemini AI conversational handler
-│   ├── economy.py           # Daily rewards, balance, shop & Pillow rank cards
-│   ├── moderation.py        # Kick/Ban/Mute/Clear & automated word filter
-│   ├── music.py             # Voice channel queue & yt-dlp/FFmpeg playback
-│   ├── social.py            # 5-minute multi-platform social notification poller
-│   ├── utilities.py         # Ticket system & auto-deleting private voice rooms
-│   └── welcome.py           # Member onboarding events
+│   ├── ai_chatbot.py
+│   ├── economy.py
+│   ├── moderation.py
+│   ├── music.py
+│   ├── social.py
+│   ├── utilities.py
+│   └── welcome.py
 ├── docs/
-│   └── test_cases.md        # Functional & negative-path QA test case matrix
-├── .env.example             # Environment variable template
-├── config.example.json      # Bot runtime configuration template
-├── nixpacks.toml            # Cloud container build specification
-└── requirements.txt         # Python dependencies
+│   ├── BAO_CAO_CNPM.md
+│   └── test_cases.md        # QA test matrix
+├── tests/
+│   └── test_bot_qa.py       # 5 automated Pytest tests
+├── .env.example
+├── config.example.json
+├── nixpacks.toml
+└── requirements.txt
 ```
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
 git clone https://github.com/duynguyen1012/discord-multipurpose-bot.git
@@ -96,13 +97,18 @@ python -m venv .venv
 # Windows: .\.venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 
+# Run automated QA tests (no Discord token required)
+pytest -v tests/
+
+# Run desktop panel or headless bot
 cp .env.example .env
 cp config.example.json config.json
-
-# Option A: Launch via visual desktop control panel
 python setting_gui.py
-
-# Option B: Run headless bot server directly
-python main.py
 ```
-*(Requires `ffmpeg` available on system `PATH` for voice music playback.)*
+*(Voice playback requires `ffmpeg` on `PATH`.)*
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE). Copyright (c) 2026 [Nguyen Duc Duy](https://github.com/duynguyen1012).
