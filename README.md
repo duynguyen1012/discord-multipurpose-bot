@@ -48,10 +48,10 @@ flowchart LR
 
 ---
 
-## QA & Testing
+## Automated Testing & Verification
 
 - **Automated CI Suite ([`tests/test_bot_qa.py`](./tests/test_bot_qa.py)):** Runs 5 Pytest checks covering missing/invalid `X-API-Key` (`401`), valid dashboard telemetry (`200`), malformed JSON (`400`), non-owner `UPDATE_CONFIG` privilege block (`403`), SQLite XP-to-level writes, and scam-link regex detection.
-- **Test Case Matrix ([`docs/test_cases.md`](./docs/test_cases.md)):** Documents functional, permission, and negative-path scenarios.
+- **Test Scenario Matrix ([`docs/test_cases.md`](./docs/test_cases.md)):** Documents functional, permission, and negative-path scenarios.
 
 ---
 
@@ -76,7 +76,7 @@ discord-multipurpose-bot/
 │   └── welcome.py
 ├── docs/
 │   ├── BAO_CAO_CNPM.md
-│   └── test_cases.md        # QA test matrix
+│   └── test_cases.md        # Test scenario matrix
 ├── tests/
 │   └── test_bot_qa.py       # 5 automated Pytest tests
 ├── .env.example
@@ -97,7 +97,7 @@ python -m venv .venv
 # Windows: .\.venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 
-# Run automated QA tests (no Discord token required)
+# Run automated Pytest checks (no Discord token required)
 pytest -v tests/
 
 # Run desktop panel or headless bot
